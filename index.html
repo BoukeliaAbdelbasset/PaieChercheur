@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur de Salaire — Chercheur Permanent (Algérie)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .hidden { display: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Simple Header -->
+  <header class="bg-white border-b border-slate-200 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-slate-900">Salaire du Chercheur Permanent (Algérie)</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Décrets 24-104 &amp; 24-105 · Grille 23-54 (45 DA) · Postes supérieurs 23-55 · IRG &amp; CNAS 2026</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnCopy" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copier</span>
+        </button>
+        <button id="btnPrint" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-medium text-white transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Imprimer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Simple Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-6 border-t border-slate-100 overflow-x-auto">
+      <button data-tab="simulateur" class="tab-btn py-2.5 text-xs sm:text-sm font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap">
+        Calculateur
+      </button>
+      <button data-tab="graphiques" class="tab-btn py-2.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap">
+        Graphiques
+      </button>
+      <button data-tab="baremes" class="tab-btn py-2.5 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent whitespace-nowrap">
+        Barèmes &amp; Postes supérieurs
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs px-3.5 py-2 rounded-lg shadow-md flex items-center gap-2 no-print">
+    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+    <span id="toastMsg">Copié</span>
+  </div>
+
+  <!-- Main -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+
+    <!-- TAB 1: CALCULATEUR -->
+    <section id="tab-simulateur" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Form -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 space-y-4 no-print">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">Paramètres</h2>
+            <button id="btnReset" type="button" class="text-xs text-slate-400 hover:text-emerald-700">Réinitialiser</button>
+          </div>
+
+          <div>
+            <label for="gradeSelect" class="block text-xs font-medium text-slate-600 mb-1">Grade</label>
+            <select id="gradeSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="CE">Chargé d'études (Cat. 13 · Ind. 778)</option>
+              <option value="AR">Attaché de recherche — extinction (Subd. 1 · Ind. 1130)</option>
+              <option value="CR" selected>Chargé de recherche (Subd. 3 · Ind. 1255)</option>
+              <option value="MRB">Maître de recherche classe B (Subd. 4 · Ind. 1325)</option>
+              <option value="MRA">Maître de recherche classe A (Subd. 6 · Ind. 1480)</option>
+              <option value="DR">Directeur de recherche (Subd. 7 · Ind. 1680)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="echelonRange" class="font-medium text-slate-600">Échelon</label>
+              <span id="echelonBadge" class="font-semibold text-emerald-700">Échelon 1 (+63 pts)</span>
+            </div>
+            <input id="echelonRange" type="range" min="0" max="12" value="1" class="w-full accent-emerald-600 cursor-pointer" />
+          </div>
+
+          <div>
+            <label for="posteSelect" class="block text-xs font-medium text-slate-600 mb-1">Poste supérieur (Centre de recherche / EPST)</label>
+            <select id="posteSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="0" selected>Aucun poste supérieur (0 pt)</option>
+              <optgroup label="Postes scientifiques de recherche (Décret 23-55)">
+                <option value="345">Chef / Responsable d'équipe de recherche (Niv. 9 · +345 pts)</option>
+                <option value="495">Directeur de division de recherche (Niv. 11 · +495 pts)</option>
+                <option value="495_lab">Directeur de laboratoire de recherche (Niv. 11 · +495 pts)</option>
+                <option value="685">Directeur d'unité de recherche (Niv. 13 · +685 pts)</option>
+              </optgroup>
+              <optgroup label="Postes de direction &amp; gestion EPST (Cat. A, Sect. 1)">
+                <option value="246">Chef de bureau / Chef de section (N-3 · +246 pts)</option>
+                <option value="349">Chef de service administratif / technique (N-2 · +349 pts)</option>
+                <option value="522">Chef de dépt. technique / Dir. station exp. / Sous-dir. (N-1 · +522 pts)</option>
+                <option value="810">Directeur adjoint / Secrétaire général EPST (N' · +810 pts)</option>
+                <option value="1290">Directeur de centre / Directeur général EPST (N · +1290 pts)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="perfRange" class="font-medium text-slate-600">Prime de rendement trimestrielle</label>
+              <span id="perfBadge" class="font-semibold text-emerald-700">40 %</span>
+            </div>
+            <input id="perfRange" type="range" min="0" max="40" step="1" value="40" class="w-full accent-emerald-600 cursor-pointer" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label for="enfantsInput" class="block text-xs font-medium text-slate-600 mb-1">Enfants (300 DA)</label>
+              <input id="enfantsInput" type="number" min="0" max="15" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label for="zoneInput" class="block text-xs font-medium text-slate-600 mb-1">Zone / Sud (DA)</label>
+              <input id="zoneInput" type="number" min="0" step="500" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1 text-xs text-slate-700">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>Salaire unique (800 DA/mois)</span>
+              <input id="salaireUniqueCheck" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+            </label>
+            <label id="emeriteWrapper" class="flex items-center justify-between cursor-pointer opacity-50">
+              <span>Directeur de recherche émérite (+50 %)</span>
+              <input id="emeriteCheck" type="checkbox" disabled class="w-4 h-4 accent-emerald-600 rounded" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>Travailleur handicapé (IRG spécifique)</span>
+              <input id="handicapCheck" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="lg:col-span-7 space-y-4">
+
+          <!-- 4 Clean KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-emerald-700 text-white rounded-xl p-4 print-card">
+              <div class="text-xs text-emerald-100 font-medium">Net mensuel ordinaire</div>
+              <div id="kpiNetMensuel" class="text-2xl font-bold mt-1">—</div>
+              <div class="text-[11px] text-emerald-100/80 mt-0.5">Hors prime trimestrielle</div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-4 print-card">
+              <div class="text-xs text-slate-500 font-medium">Prime de rendement nette (Trimestre)</div>
+              <div id="kpiPrimeTrim" class="text-2xl font-bold text-slate-900 mt-1">—</div>
+              <div id="kpiPrimeTrimSub" class="text-[11px] text-slate-500 mt-0.5">CNAS 9 % + IRG 10 % (Art. 104 CIDTA)</div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between print-card">
+              <span class="text-xs text-slate-500">Moyenne mensuelle lissée</span>
+              <span id="kpiMoyenneLisse" class="text-base font-bold text-slate-900">—</span>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between print-card">
+              <span class="text-xs text-slate-500">Net annuel total</span>
+              <span id="kpiNetAnnuel" class="text-base font-bold text-slate-900">—</span>
+            </div>
+          </div>
+
+          <!-- Clean Payslip Table -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden print-card">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">Bulletin de paie mensuel</h3>
+                <p id="payslipSubtitle" class="text-xs text-slate-500">Chargé de recherche · Échelon 1</p>
+              </div>
+              <span class="text-[11px] font-mono text-slate-500">1 pt = 45 DA</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm">
+                <thead class="border-b border-slate-200 text-[11px] uppercase text-slate-400">
+                  <tr>
+                    <th class="text-left py-2 px-4 font-medium">Rubrique</th>
+                    <th class="text-right py-2 px-4 font-medium">Base / Taux</th>
+                    <th class="text-right py-2 px-4 font-medium">Gains</th>
+                    <th class="text-right py-2 px-4 font-medium">Retenues</th>
+                  </tr>
+                </thead>
+                <tbody id="payslipBody" class="divide-y divide-slate-100"></tbody>
+                <tfoot class="bg-emerald-50 border-t border-emerald-200 font-bold">
+                  <tr>
+                    <td colspan="2" class="py-2.5 px-4 text-slate-900">NET À PAYER MENSUEL</td>
+                    <td id="payslipNetTotal" colspan="2" class="py-2.5 px-4 text-right text-emerald-700">—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GRAPHIQUES -->
+    <section id="tab-graphiques" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Répartition du brut &amp; retenues</h3>
+          <div class="relative h-72">
+            <canvas id="breakdownChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Comparatif Net mensuel par grade</h3>
+          <div class="relative h-72">
+            <canvas id="gradesChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BAREMES & POSTES SUPERIEURS -->
+    <section id="tab-baremes" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">Grades &amp; Primes (Décrets 24-104 &amp; 24-105, JO n° 18/2024)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border border-slate-200">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left py-2 px-3">Grade</th>
+                <th class="text-left py-2 px-3">Classement</th>
+                <th class="text-right py-2 px-3">Indice min.</th>
+                <th class="text-right py-2 px-3">Doc. (DA)</th>
+                <th class="text-right py-2 px-3">Encadrement</th>
+                <th class="text-right py-2 px-3">Innovation</th>
+                <th class="text-right py-2 px-3">Qualification</th>
+              </tr>
+            </thead>
+            <tbody id="refTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">Postes supérieurs dans les Centres de Recherche / EPST (Décret 23-55 &amp; Arrêté du 19/11/2013)</h2>
+        <p class="text-xs text-slate-500">Les EPST sont classés en <strong>Catégorie A, Section 1</strong>. Valeur du point indiciaire : <strong>45 DA</strong> (barème 2024+).</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border border-slate-200">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left py-2 px-3">Poste supérieur</th>
+                <th class="text-left py-2 px-3">Niveau</th>
+                <th class="text-right py-2 px-3">Bonification (pts)</th>
+                <th class="text-right py-2 px-3">Montant mensuel brut</th>
+              </tr>
+            </thead>
+            <tbody id="postesTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Copyright Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+    <div>Copyright &copy; 2026 <strong>Boukelia Abdelbasset</strong> — Tous droits réservés.</div>
+    <div class="text-[11px] text-slate-400 mt-0.5">Simulation indicative basée sur le Journal Officiel (JO n° 03/2023, JO n° 30/2014, JO n° 18/2024, CIDTA 2026).</div>
+  </footer>
+
+  <script>
+    const POINT_INDICIAIRE = 45;
+
+    const GRADES = {
+      CE: { label: "Chargé d'études", classement: 'Catégorie 13', indiceMin: 778, echelons: [39, 78, 117, 156, 195, 233, 272, 311, 350, 389, 428, 467], docDA: 4000, tauxEncadrement: 0.25, tauxInnovation: 0.20, tauxQualification: 0.00 },
+      AR: { label: 'Attaché de recherche (extinction)', classement: 'Hors cat. Subd. 1', indiceMin: 1130, echelons: [57, 113, 170, 226, 283, 339, 396, 452, 509, 565, 622, 678], docDA: 8000, tauxEncadrement: 0.30, tauxInnovation: 0.35, tauxQualification: 0.15 },
+      CR: { label: 'Chargé de recherche', classement: 'Hors cat. Subd. 3', indiceMin: 1255, echelons: [63, 126, 188, 251, 314, 377, 439, 502, 565, 628, 690, 753], docDA: 11000, tauxEncadrement: 0.35, tauxInnovation: 0.35, tauxQualification: 0.20 },
+      MRB: { label: 'Maître de recherche classe B', classement: 'Hors cat. Subd. 4', indiceMin: 1325, echelons: [66, 133, 199, 265, 331, 398, 464, 530, 596, 663, 729, 795], docDA: 16500, tauxEncadrement: 0.55, tauxInnovation: 0.40, tauxQualification: 0.30 },
+      MRA: { label: 'Maître de recherche classe A', classement: 'Hors cat. Subd. 6', indiceMin: 1480, echelons: [74, 148, 222, 296, 370, 444, 518, 592, 666, 740, 814, 888], docDA: 20500, tauxEncadrement: 0.65, tauxInnovation: 0.55, tauxQualification: 0.40 },
+      DR: { label: 'Directeur de recherche', classement: 'Hors cat. Subd. 7', indiceMin: 1680, echelons: [84, 168, 252, 336, 420, 504, 588, 672, 756, 840, 924, 1008], docDA: 25000, tauxEncadrement: 0.80, tauxInnovation: 0.60, tauxQualification: 0.55 }
+    };
+
+    const POSTES_SUPERIEURS = [
+      { titre: "Directeur de centre / Directeur général EPST", niveau: "Cat. A · Sect. 1 · Niv. N", pts: 1290 },
+      { titre: "Directeur adjoint / Secrétaire général EPST", niveau: "Cat. A · Sect. 1 · Niv. N'", pts: 810 },
+      { titre: "Directeur d'unité de recherche", niveau: "Niveau 13 (Décret 23-55)", pts: 685 },
+      { titre: "Chef de département technique / Dir. station exp. / Sous-directeur", niveau: "Cat. A · Sect. 1 · Niv. N-1", pts: 522 },
+      { titre: "Directeur de division de recherche", niveau: "Niveau 11 (Décret 23-55)", pts: 495 },
+      { titre: "Directeur de laboratoire de recherche", niveau: "Niveau 11 (Décret 23-55)", pts: 495 },
+      { titre: "Chef de service administratif ou technique", niveau: "Cat. A · Sect. 1 · Niv. N-2", pts: 349 },
+      { titre: "Chef / Responsable d'équipe de recherche", niveau: "Niveau 9 (Décret 23-55)", pts: 345 },
+      { titre: "Chef de bureau / Chef de section", niveau: "Cat. A · Sect. 1 · Niv. N-3", pts: 246 }
+    ];
+
+    function formatDA(val) {
+      return new Intl.NumberFormat('fr-DZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val) + ' DA';
+    }
+
+    function computeBaremeIRG(imposable) {
+      if (imposable <= 20000) return 0;
+      let irg = 0;
+      if (imposable > 20000) irg += (Math.min(imposable, 40000) - 20000) * 0.23;
+      if (imposable > 40000) irg += (Math.min(imposable, 80000) - 40000) * 0.27;
+      if (imposable > 80000) irg += (Math.min(imposable, 160000) - 80000) * 0.30;
+      if (imposable > 160000) irg += (Math.min(imposable, 320000) - 160000) * 0.33;
+      if (imposable > 320000) irg += (imposable - 320000) * 0.35;
+      return irg;
+    }
+
+    function computeIRGMensuel(imposable, isHandicap = false) {
+      if (imposable <= 30000) return 0;
+      const irgBrut = computeBaremeIRG(imposable);
+      const abattement = Math.min(1500, Math.max(1000, irgBrut * 0.40));
+      let irg = Math.max(0, irgBrut - abattement);
+      if (!isHandicap && imposable <= 35000) {
+        irg = Math.max(0, irg * (137 / 51) - (27925 / 8));
+      } else if (isHandicap && imposable <= 42500) {
+        irg = Math.max(0, irg * (93 / 61) - (81213 / 41));
+      }
+      return Math.round(irg);
+    }
+
+    function calculateSalary(params) {
+      const g = GRADES[params.grade];
+      const echelonIdx = params.echelon > 0 ? g.echelons[params.echelon - 1] : 0;
+
+      const salaireBase = g.indiceMin * POINT_INDICIAIRE;
+      const iep = echelonIdx * POINT_INDICIAIRE;
+      const traitement = salaireBase + iep;
+
+      const bonifIndiciaire = params.postePts * POINT_INDICIAIRE;
+      const indEncadrement = traitement * g.tauxEncadrement;
+      const indInnovation = traitement * g.tauxInnovation;
+      const indQualification = traitement * g.tauxQualification;
+      const indEmeritat = (params.grade === 'DR' && params.isEmerite) ? traitement * 0.50 : 0;
+      const indDoc = g.docDA;
+
+      const brutCotisable = traitement + bonifIndiciaire + indEncadrement + indInnovation + indQualification + indEmeritat + indDoc;
+      const cnas = brutCotisable * 0.09;
+      const imposable = brutCotisable - cnas;
+      const irg = computeIRGMensuel(imposable, params.isHandicap);
+
+      const allocFamiliales = params.enfants * 300;
+      const allocSalaireUnique = params.salaireUnique ? 800 : 0;
+      const zone = params.zoneDA;
+      const netMensuel = imposable - irg + allocFamiliales + allocSalaireUnique + zone;
+
+      // Prime de rendement trimestrielle : CNAS 9 % puis IRG forfaitaire 10 % sans abattement (Art. 104 CIDTA)
+      const primeTrimBrut = traitement * (params.perfPct / 100) * 3;
+      const primeTrimCnas = primeTrimBrut * 0.09;
+      const primeTrimImposable = primeTrimBrut - primeTrimCnas;
+      const primeTrimIrg = primeTrimImposable * 0.10;
+      const primeTrimNet = primeTrimImposable - primeTrimIrg;
+
+      const moyenneLisse = netMensuel + (primeTrimNet / 3);
+      const netAnnuel = (netMensuel * 12) + (primeTrimNet * 4);
+
+      return {
+        grade: g, echelon: params.echelon, echelonIdx, salaireBase, iep, traitement,
+        bonifIndiciaire, indEncadrement, indInnovation, indQualification, indEmeritat, indDoc,
+        brutCotisable, cnas, imposable, irg, allocFamiliales, allocSalaireUnique, zone,
+        netMensuel, primeTrimBrut, primeTrimCnas, primeTrimIrg, primeTrimNet, moyenneLisse, netAnnuel
+      };
+    }
+
+    const els = {
+      grade: document.getElementById('gradeSelect'),
+      echelon: document.getElementById('echelonRange'),
+      echelonBadge: document.getElementById('echelonBadge'),
+      poste: document.getElementById('posteSelect'),
+      perf: document.getElementById('perfRange'),
+      perfBadge: document.getElementById('perfBadge'),
+      enfants: document.getElementById('enfantsInput'),
+      zone: document.getElementById('zoneInput'),
+      salaireUnique: document.getElementById('salaireUniqueCheck'),
+      emerite: document.getElementById('emeriteCheck'),
+      emeriteWrapper: document.getElementById('emeriteWrapper'),
+      handicap: document.getElementById('handicapCheck'),
+      kpiNetMensuel: document.getElementById('kpiNetMensuel'),
+      kpiPrimeTrim: document.getElementById('kpiPrimeTrim'),
+      kpiPrimeTrimSub: document.getElementById('kpiPrimeTrimSub'),
+      kpiMoyenneLisse: document.getElementById('kpiMoyenneLisse'),
+      kpiNetAnnuel: document.getElementById('kpiNetAnnuel'),
+      payslipSubtitle: document.getElementById('payslipSubtitle'),
+      payslipBody: document.getElementById('payslipBody'),
+      payslipNetTotal: document.getElementById('payslipNetTotal'),
+      refTableBody: document.getElementById('refTableBody'),
+      postesTableBody: document.getElementById('postesTableBody')
+    };
+
+    let breakdownChart = null;
+    let gradesChart = null;
+    let lastResult = null;
+
+    function getParams() {
+      const grade = els.grade.value;
+      const isDR = grade === 'DR';
+      els.emerite.disabled = !isDR;
+      if (!isDR) els.emerite.checked = false;
+      els.emeriteWrapper.classList.toggle('opacity-50', !isDR);
+
+      return {
+        grade,
+        echelon: parseInt(els.echelon.value, 10) || 0,
+        postePts: parseInt(els.poste.value, 10) || 0,
+        perfPct: parseInt(els.perf.value, 10) || 0,
+        enfants: Math.max(0, parseInt(els.enfants.value, 10) || 0),
+        zoneDA: Math.max(0, parseFloat(els.zone.value) || 0),
+        salaireUnique: els.salaireUnique.checked,
+        isEmerite: els.emerite.checked,
+        isHandicap: els.handicap.checked
+      };
+    }
+
+    function render() {
+      const params = getParams();
+      const res = calculateSalary(params);
+      lastResult = res;
+
+      els.echelonBadge.textContent = params.echelon === 0 ? 'Échelon 0 (0 pt)' : `Échelon ${params.echelon} (+${res.echelonIdx} pts)`;
+      els.perfBadge.textContent = `${params.perfPct} %`;
+
+      els.kpiNetMensuel.textContent = formatDA(res.netMensuel);
+      els.kpiPrimeTrim.textContent = formatDA(res.primeTrimNet);
+      els.kpiPrimeTrimSub.textContent = `Brut: ${formatDA(res.primeTrimBrut)} · CNAS (9%): −${formatDA(res.primeTrimCnas)} · IRG (10%): −${formatDA(res.primeTrimIrg)}`;
+      els.kpiMoyenneLisse.textContent = formatDA(res.moyenneLisse);
+      els.kpiNetAnnuel.textContent = formatDA(res.netAnnuel);
+
+      els.payslipSubtitle.textContent = `${res.grade.label} · Échelon ${params.echelon}`;
+      els.payslipNetTotal.textContent = formatDA(res.netMensuel);
+
+      const rows = [
+        { label: 'Salaire de base', base: `${res.grade.indiceMin} pts × 45`, gain: res.salaireBase, ret: null },
+        { label: "IEP (Expérience prof.)", base: `${res.echelonIdx} pts × 45`, gain: res.iep, ret: null }
+      ];
+      if (res.bonifIndiciaire > 0) rows.push({ label: 'Bonification poste supérieur', base: `${params.postePts} pts × 45`, gain: res.bonifIndiciaire, ret: null });
+      rows.push(
+        { label: 'Encadrement & suivi scient.', base: `${Math.round(res.grade.tauxEncadrement * 100)} %`, gain: res.indEncadrement, ret: null },
+        { label: 'Innovation scientifique', base: `${Math.round(res.grade.tauxInnovation * 100)} %`, gain: res.indInnovation, ret: null }
+      );
+      if (res.grade.tauxQualification > 0) rows.push({ label: 'Qualification scientifique', base: `${Math.round(res.grade.tauxQualification * 100)} %`, gain: res.indQualification, ret: null });
+      if (res.indEmeritat > 0) rows.push({ label: "Éméritat", base: '50 %', gain: res.indEmeritat, ret: null });
+      rows.push({ label: 'Documentation', base: 'Forfait', gain: res.indDoc, ret: null });
+      if (res.allocFamiliales > 0) rows.push({ label: 'Allocations familiales', base: `${params.enfants} × 300`, gain: res.allocFamiliales, ret: null });
+      if (res.allocSalaireUnique > 0) rows.push({ label: 'Salaire unique', base: 'Forfait', gain: res.allocSalaireUnique, ret: null });
+      if (res.zone > 0) rows.push({ label: 'Indemnité de zone', base: 'Non imp.', gain: res.zone, ret: null });
+
+      rows.push(
+        { label: 'Brut cotisable', base: 'Assiette CNAS', gain: res.brutCotisable, ret: null, highlight: true },
+        { label: 'CNAS', base: '9,00 %', gain: null, ret: res.cnas },
+        { label: 'IRG mensuel', base: `Imp. ${formatDA(res.imposable)}`, gain: null, ret: res.irg }
+      );
+
+      els.payslipBody.innerHTML = rows.map(r => `
+        <tr class="${r.highlight ? 'bg-slate-50 font-semibold' : ''}">
+          <td class="py-2 px-4 text-slate-800">${r.label}</td>
+          <td class="py-2 px-4 text-right text-xs text-slate-500 font-mono">${r.base}</td>
+          <td class="py-2 px-4 text-right text-emerald-700 font-medium">${r.gain !== null ? formatDA(r.gain) : '—'}</td>
+          <td class="py-2 px-4 text-right text-rose-600 font-medium">${r.ret !== null ? '− ' + formatDA(r.ret) : '—'}</td>
+        </tr>
+      `).join('');
+
+      updateCharts(params, res);
+    }
+
+    function updateCharts(params, res) {
+      const ctx1 = document.getElementById('breakdownChart').getContext('2d');
+      const primeTotal = res.indEncadrement + res.indInnovation + res.indQualification + res.indEmeritat + res.indDoc + res.bonifIndiciaire;
+
+      if (breakdownChart) breakdownChart.destroy();
+      breakdownChart = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Traitement (Base + IEP)', 'Primes & Indemnités', 'CNAS (9%)', 'IRG'],
+          datasets: [{ data: [res.traitement, primeTotal, res.cnas, res.irg], backgroundColor: ['#047857', '#0d9488', '#f59e0b', '#e11d48'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const ctx2 = document.getElementById('gradesChart').getContext('2d');
+      const ordinaireData = [];
+      const lisseData = [];
+      Object.keys(GRADES).forEach(k => {
+        const sim = calculateSalary({ ...params, grade: k, isEmerite: k === 'DR' ? params.isEmerite : false });
+        ordinaireData.push(Math.round(sim.netMensuel));
+        lisseData.push(Math.round(sim.moyenneLisse));
+      });
+
+      if (gradesChart) gradesChart.destroy();
+      gradesChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Chargé études', 'Attaché rech.', 'Chargé rech.', 'MRB', 'MRA', 'Directeur rech.'],
+          datasets: [
+            { label: 'Net mensuel', data: ordinaireData, backgroundColor: '#059669', borderRadius: 4 },
+            { label: 'Moyenne lissée', data: lisseData, backgroundColor: '#0f766e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => (v / 1000).toFixed(0) + 'k DA' } } }
+        }
+      });
+    }
+
+    function populateRefTables() {
+      els.refTableBody.innerHTML = Object.values(GRADES).map(g => `
+        <tr>
+          <td class="py-2 px-3 font-medium text-slate-900">${g.label}</td>
+          <td class="py-2 px-3 text-slate-600">${g.classement}</td>
+          <td class="py-2 px-3 text-right font-mono">${g.indiceMin}</td>
+          <td class="py-2 px-3 text-right font-mono">${g.docDA.toLocaleString('fr-DZ')} DA</td>
+          <td class="py-2 px-3 text-right">${Math.round(g.tauxEncadrement * 100)} %</td>
+          <td class="py-2 px-3 text-right">${Math.round(g.tauxInnovation * 100)} %</td>
+          <td class="py-2 px-3 text-right">${Math.round(g.tauxQualification * 100)} %</td>
+        </tr>
+      `).join('');
+
+      els.postesTableBody.innerHTML = POSTES_SUPERIEURS.map(p => `
+        <tr>
+          <td class="py-2 px-3 font-medium text-slate-900">${p.titre}</td>
+          <td class="py-2 px-3 text-slate-600">${p.niveau}</td>
+          <td class="py-2 px-3 text-right font-mono">${p.pts} pts</td>
+          <td class="py-2 px-3 text-right font-mono text-emerald-700 font-semibold">${formatDA(p.pts * POINT_INDICIAIRE)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    ['change', 'input'].forEach(evt => {
+      [els.grade, els.echelon, els.poste, els.perf, els.enfants, els.zone, els.salaireUnique, els.emerite, els.handicap]
+        .forEach(el => el.addEventListener(evt, render));
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      els.grade.value = 'CR';
+      els.echelon.value = '1';
+      els.poste.value = '0';
+      els.perf.value = '40';
+      els.enfants.value = '0';
+      els.zone.value = '0';
+      els.salaireUnique.checked = false;
+      els.emerite.checked = false;
+      els.handicap.checked = false;
+      render();
+      showToast('Réinitialisé');
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    document.getElementById('btnCopy').addEventListener('click', () => {
+      if (!lastResult) return;
+      const text = [
+        `Salaire Chercheur Permanent (${lastResult.grade.label} - Éch. ${lastResult.echelon})`,
+        `Brut: ${formatDA(lastResult.brutCotisable)} | CNAS: −${formatDA(lastResult.cnas)} | IRG: −${formatDA(lastResult.irg)}`,
+        `Net mensuel: ${formatDA(lastResult.netMensuel)} | Prime trim. nette: ${formatDA(lastResult.primeTrimNet)}`,
+        `Moyenne lissée: ${formatDA(lastResult.moyenneLisse)}`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copié !')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copié !');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('text-emerald-700', 'border-emerald-600', 'font-semibold');
+          b.classList.add('text-slate-500', 'border-transparent', 'font-medium');
+        });
+        btn.classList.add('text-emerald-700', 'border-emerald-600', 'font-semibold');
+        btn.classList.remove('text-slate-500', 'border-transparent', 'font-medium');
+
+        if (target === 'graphiques') render();
+      });
+    });
+
+    populateRefTables();
+    render();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
